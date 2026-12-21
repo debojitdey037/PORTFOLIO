@@ -1,0 +1,47 @@
+[
+  {
+    "id": "os-stdlib",
+    "name": "stdlib",
+    "program": "GSoC",
+    "githubOrg": "stdlib-js",
+    "repo": "",
+    "url": "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037+org%3Astdlib-js",
+    "fallbackCount": 31
+  },
+  {
+    "id": "os-openvino",
+    "name": "OpenVINO",
+    "program": "GSoC",
+    "githubOrg": "openvinotoolkit",
+    "repo": "",
+    "url": "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037+org%3Aopenvinotoolkit",
+    "fallbackCount": 1
+  },
+  {
+    "id": "os-meshery",
+    "name": "Meshery",
+    "program": "LFX",
+    "githubOrg": "meshery",
+    "repo": "",
+    "url": "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037+org%3Ameshery",
+    "fallbackCount": 11
+  },
+  {
+    "id": "os-kubescape",
+    "name": "KubeScape",
+    "program": "LFX",
+    "githubOrg": "kubescape",
+    "repo": "kubescape/kubescape",
+    "url": "https://github.com/kubescape/kubescape/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037",
+    "fallbackCount": 1
+  },
+  {
+    "id": "os-kubescape-io",
+    "name": "KubeScape.io",
+    "program": "LFX",
+    "githubOrg": "kubescape",
+    "repo": "kubescape/kubescape.io",
+    "url": "https://github.com/kubescape/kubescape.io/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037",
+    "fallbackCount": 1
+  }
+]

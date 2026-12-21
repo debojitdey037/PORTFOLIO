@@ -9,10 +9,23 @@ import {
 } from "react-icons/si";
 import "./styles/SocialIcons.css";
 import { TbNotes } from "react-icons/tb";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import HoverLinks from "./HoverLinks";
+import { API_BASE, resolveAssetUrl } from "../config/api";
 
 const SocialIcons = () => {
+  const [resumeUrl, setResumeUrl] = useState("/Debojit_Dey_Resume.pdf");
+
+  useEffect(() => {
+    fetch(`${API_BASE}/settings`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.resumeUrl) {
+          setResumeUrl(resolveAssetUrl(data.resumeUrl));
+        }
+      })
+      .catch(() => {});
+  }, []);
   useEffect(() => {
     const social = document.getElementById("social") as HTMLElement;
     if (!social) return;
@@ -125,7 +138,7 @@ const SocialIcons = () => {
       </div>
       <a
         className="resume-button"
-        href="/Debojit_Dey_Resume.pdf"
+        href={resumeUrl}
         target="_blank"
         rel="noopener noreferrer"
       >

@@ -1,7 +1,21 @@
+import { useEffect, useState } from "react";
 import { MdArrowOutward, MdCopyright } from "react-icons/md";
+import { API_BASE, resolveAssetUrl } from "../config/api";
 import "./styles/Contact.css";
 
 const Contact = () => {
+  const [resumeUrl, setResumeUrl] = useState("/Debojit_Dey_Resume.pdf");
+
+  useEffect(() => {
+    fetch(`${API_BASE}/settings`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.resumeUrl) {
+          setResumeUrl(resolveAssetUrl(data.resumeUrl));
+        }
+      })
+      .catch(() => {});
+  }, []);
   return (
     <div className="contact-section section-container" id="contact">
       <div className="contact-container">
@@ -42,7 +56,7 @@ const Contact = () => {
               Linkedin <MdArrowOutward />
             </a>
             <a
-              href="/Debojit_Dey_Resume.pdf"
+              href={resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
               data-cursor="disable"

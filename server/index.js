@@ -23,6 +23,76 @@ if (!fs.existsSync(dataDir)) {
 
 const dataFile = path.join(dataDir, "projects.json");
 const certFile = path.join(dataDir, "certifications.json");
+const openSourceFile = path.join(dataDir, "opensource.json");
+const settingsFile = path.join(dataDir, "settings.json");
+const leetcodeFile = path.join(dataDir, "leetcode.json");
+
+const GITHUB_USERNAME = process.env.GITHUB_USERNAME || "debojitdey037";
+const LEETCODE_USERNAME = process.env.LEETCODE_USERNAME || "Coder_2006_24";
+
+const initialLeetcode = {
+  username: LEETCODE_USERNAME,
+  totalSolved: 261,
+  easySolved: 199,
+  mediumSolved: 56,
+  hardSolved: 6,
+  ranking: 646692,
+  updatedAt: new Date().toISOString(),
+};
+
+const initialSettings = {
+  profileImage: "/images/profile.jpg",
+  resumeUrl: "/Debojit_Dey_Resume.pdf",
+  resumeName: "Debojit_Dey_Resume.pdf",
+};
+
+const initialOpenSource = [
+  {
+    id: "os-stdlib",
+    name: "stdlib",
+    program: "GSoC",
+    githubOrg: "stdlib-js",
+    repo: "",
+    url: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037+org%3Astdlib-js",
+    fallbackCount: 31,
+  },
+  {
+    id: "os-openvino",
+    name: "OpenVINO",
+    program: "GSoC",
+    githubOrg: "openvinotoolkit",
+    repo: "",
+    url: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037+org%3Aopenvinotoolkit",
+    fallbackCount: 1,
+  },
+  {
+    id: "os-meshery",
+    name: "Meshery",
+    program: "LFX",
+    githubOrg: "meshery",
+    repo: "",
+    url: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037+org%3Ameshery",
+    fallbackCount: 11,
+  },
+  {
+    id: "os-kubescape",
+    name: "KubeScape",
+    program: "LFX",
+    githubOrg: "kubescape",
+    repo: "kubescape/kubescape",
+    url: "https://github.com/kubescape/kubescape/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037",
+    fallbackCount: 1,
+  },
+  {
+    id: "os-kubescape-io",
+    name: "KubeScape.io",
+    program: "LFX",
+    githubOrg: "kubescape",
+    repo: "kubescape/kubescape.io",
+    url: "https://github.com/kubescape/kubescape.io/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037",
+    fallbackCount: 1,
+  },
+];
 
 const initialCertifications = [
   {
@@ -332,6 +402,265 @@ app.delete("/api/certifications/:id", requireAdmin, (req, res) => {
   certs = certs.filter((c) => c.id !== req.params.id);
   saveCerts(certs);
   res.json({ success: true });
+});
+
+const uploadPdf = multer({
+  storage,
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype === "application/pdf" || file.originalname.toLowerCase().endsWith(".pdf")) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only PDF files are allowed."));
+    }
+  },
+});
+
+function readSettings() {
+  try {
+    if (!fs.existsSync(settingsFile)) {
+      fs.writeFileSync(settingsFile, JSON.stringify(initialSettings, null, 2));
+      return initialSettings;
+    }
+    return { ...initialSettings, ...JSON.parse(fs.readFileSync(settingsFile, "utf-8")) };
+  } catch {
+    return initialSettings;
+  }
+}
+
+function saveSettings(data) {
+  fs.writeFileSync(settingsFile, JSON.stringify(data, null, 2), "utf-8");
+}
+
+function removeUploadedFileIfPresent(fileUrl) {
+  if (fileUrl && fileUrl.startsWith("/uploads/")) {
+    const filePath = path.join(uploadDir, path.basename(fileUrl));
+    if (fs.existsSync(filePath)) {
+      try {
+        fs.unlinkSync(filePath);
+      } catch {}
+    }
+  }
+}
+
+function readOpenSource() {
+  try {
+    if (!fs.existsSync(openSourceFile)) {
+      fs.writeFileSync(openSourceFile, JSON.stringify(initialOpenSource, null, 2));
+      return initialOpenSource;
+    }
+    return JSON.parse(fs.readFileSync(openSourceFile, "utf-8"));
+  } catch {
+    return initialOpenSource;
+  }
+}
+
+function saveOpenSource(data) {
+  fs.writeFileSync(openSourceFile, JSON.stringify(data, null, 2), "utf-8");
+}
+
+const prCountCache = new Map();
+const PR_CACHE_TTL_MS = 15 * 60 * 1000;
+
+async function fetchMergedPRCount(orgEntry) {
+  const qualifier = orgEntry.repo
+    ? `repo:${orgEntry.repo}`
+    : orgEntry.githubOrg
+      ? `org:${orgEntry.githubOrg}`
+      : "";
+  if (!qualifier) return orgEntry.fallbackCount || 0;
+
+  const cacheKey = `${GITHUB_USERNAME}:${qualifier}`;
+  const cached = prCountCache.get(cacheKey);
+  if (cached && Date.now() - cached.ts < PR_CACHE_TTL_MS) {
+    return cached.count;
+  }
+
+  try {
+    const q = encodeURIComponent(`is:pr is:merged author:${GITHUB_USERNAME} ${qualifier}`);
+    const headers = {
+      Accept: "application/vnd.github+json",
+      "User-Agent": "debojit-portfolio-backend",
+    };
+    if (process.env.GITHUB_TOKEN) {
+      headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    }
+    const resp = await fetch(`https://api.github.com/search/issues?q=${q}&per_page=1`, { headers });
+    if (resp.ok) {
+      const json = await resp.json();
+      if (typeof json.total_count === "number") {
+        const count = Math.max(json.total_count, orgEntry.fallbackCount || 0);
+        prCountCache.set(cacheKey, { count, ts: Date.now() });
+        return count;
+      }
+    }
+  } catch {
+    // Fall back to stored count if GitHub API is unreachable or rate-limited
+  }
+  return orgEntry.fallbackCount || 0;
+}
+
+app.get("/api/settings", (_req, res) => {
+  res.json(readSettings());
+});
+
+app.post("/api/settings/photo", requireAdmin, upload.single("image"), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: "No image file provided" });
+  }
+  const settings = readSettings();
+  removeUploadedFileIfPresent(settings.profileImage);
+  settings.profileImage = `/uploads/${req.file.filename}`;
+  saveSettings(settings);
+  res.json(settings);
+});
+
+app.post("/api/settings/resume", requireAdmin, uploadPdf.single("resume"), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: "No PDF file provided" });
+  }
+  const settings = readSettings();
+  removeUploadedFileIfPresent(settings.resumeUrl);
+  settings.resumeUrl = `/uploads/${req.file.filename}`;
+  settings.resumeName = req.file.originalname;
+  saveSettings(settings);
+  res.json(settings);
+});
+
+app.get("/api/opensource", async (_req, res) => {
+  const list = readOpenSource();
+  let updated = false;
+  const enriched = await Promise.all(
+    list.map(async (item) => {
+      const mergedCount = await fetchMergedPRCount(item);
+      if (mergedCount > (item.fallbackCount || 0)) {
+        item.fallbackCount = mergedCount;
+        updated = true;
+      }
+      return { ...item, mergedCount };
+    })
+  );
+  if (updated) saveOpenSource(list);
+  res.json(enriched);
+});
+
+app.post("/api/opensource", requireAdmin, async (req, res) => {
+  const { name, program, githubOrg, repo, url, fallbackCount } = req.body;
+  if (!name || !program) {
+    return res.status(400).json({ error: "Organization name and program (LFX/GSoC) are required" });
+  }
+  const list = readOpenSource();
+  const cleanOrg = (githubOrg || "").trim();
+  const cleanRepo = (repo || "").trim();
+  const defaultUrl = cleanRepo
+    ? `https://github.com/${cleanRepo}/pulls?q=is%3Apr+is%3Amerged+author%3A${GITHUB_USERNAME}`
+    : cleanOrg
+      ? `https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3A${GITHUB_USERNAME}+org%3A${cleanOrg}`
+      : "https://github.com";
+
+  const newEntry = {
+    id: `os-${Date.now()}`,
+    name: name.trim(),
+    program: program === "GSoC" ? "GSoC" : "LFX",
+    githubOrg: cleanOrg,
+    repo: cleanRepo,
+    url: (url || defaultUrl).trim(),
+    fallbackCount: Number(fallbackCount) || 0,
+  };
+  const mergedCount = await fetchMergedPRCount(newEntry);
+  newEntry.fallbackCount = Math.max(newEntry.fallbackCount, mergedCount);
+  list.push(newEntry);
+  saveOpenSource(list);
+  res.status(201).json({ ...newEntry, mergedCount: newEntry.fallbackCount });
+});
+
+app.put("/api/opensource/:id", requireAdmin, (req, res) => {
+  const list = readOpenSource();
+  const idx = list.findIndex((o) => o.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: "Organization not found" });
+  const { name, program, githubOrg, repo, url, fallbackCount } = req.body;
+  list[idx] = {
+    ...list[idx],
+    name: name !== undefined ? name.trim() : list[idx].name,
+    program: program !== undefined ? (program === "GSoC" ? "GSoC" : "LFX") : list[idx].program,
+    githubOrg: githubOrg !== undefined ? githubOrg.trim() : list[idx].githubOrg,
+    repo: repo !== undefined ? repo.trim() : list[idx].repo,
+    url: url !== undefined ? url.trim() : list[idx].url,
+    fallbackCount: fallbackCount !== undefined ? Number(fallbackCount) : list[idx].fallbackCount,
+  };
+  saveOpenSource(list);
+  res.json(list[idx]);
+});
+
+app.delete("/api/opensource/:id", requireAdmin, (req, res) => {
+  let list = readOpenSource();
+  if (!list.some((o) => o.id === req.params.id)) {
+    return res.status(404).json({ error: "Organization not found" });
+  }
+  list = list.filter((o) => o.id !== req.params.id);
+  saveOpenSource(list);
+  res.json({ success: true });
+});
+
+let leetcodeCache = { data: null, ts: 0 };
+
+function readLeetcodeFallback() {
+  try {
+    if (!fs.existsSync(leetcodeFile)) {
+      fs.writeFileSync(leetcodeFile, JSON.stringify(initialLeetcode, null, 2));
+      return initialLeetcode;
+    }
+    return { ...initialLeetcode, ...JSON.parse(fs.readFileSync(leetcodeFile, "utf-8")) };
+  } catch {
+    return initialLeetcode;
+  }
+}
+
+app.get("/api/leetcode", async (_req, res) => {
+  if (leetcodeCache.data && Date.now() - leetcodeCache.ts < PR_CACHE_TTL_MS) {
+    return res.json(leetcodeCache.data);
+  }
+
+  const fallback = readLeetcodeFallback();
+  try {
+    const resp = await fetch("https://leetcode.com/graphql", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": "debojit-portfolio-backend",
+      },
+      body: JSON.stringify({
+        query:
+          "query getUserProfile($username: String!) { matchedUser(username: $username) { username profile { ranking } submitStats: submitStatsGlobal { acSubmissionNum { difficulty count } } } }",
+        variables: { username: LEETCODE_USERNAME },
+      }),
+    });
+
+    if (resp.ok) {
+      const json = await resp.json();
+      const user = json?.data?.matchedUser;
+      const stats = user?.submitStats?.acSubmissionNum;
+      if (Array.isArray(stats)) {
+        const findCount = (diff) => stats.find((s) => s.difficulty === diff)?.count ?? 0;
+        const liveData = {
+          username: user.username || LEETCODE_USERNAME,
+          totalSolved: Math.max(findCount("All"), fallback.totalSolved),
+          easySolved: Math.max(findCount("Easy"), fallback.easySolved),
+          mediumSolved: Math.max(findCount("Medium"), fallback.mediumSolved),
+          hardSolved: Math.max(findCount("Hard"), fallback.hardSolved),
+          ranking: user?.profile?.ranking || fallback.ranking,
+          updatedAt: new Date().toISOString(),
+        };
+        leetcodeCache = { data: liveData, ts: Date.now() };
+        fs.writeFileSync(leetcodeFile, JSON.stringify(liveData, null, 2), "utf-8");
+        return res.json(liveData);
+      }
+    }
+  } catch {
+    // Fall back to stored stats
+  }
+
+  res.json(fallback);
 });
 
 app.listen(PORT, () => {

@@ -51,13 +51,25 @@ const Career = () => {
           <div className="career-info-box">
             <div className="career-info-in">
               <div className="career-role">
+                <h4>Open-Source Contributor</h4>
+                <h5>LFX &amp; GSoC Organizations</h5>
+              </div>
+              <h3>NOW</h3>
+            </div>
+            <p>
+              Actively contributing to major open-source ecosystems including stdlib, Meshery, KubeScape, and OpenVINO with 45+ merged pull requests. Collaborating with maintainers on bug fixes, features, tests, and documentation across cloud-native, JavaScript, and AI tooling.
+            </p>
+          </div>
+          <div className="career-info-box">
+            <div className="career-info-in">
+              <div className="career-role">
                 <h4>Competitive Programming & DSA</h4>
                 <h5>LeetCode & Problem Solving</h5>
               </div>
               <h3>NOW</h3>
             </div>
             <p>
-              Solved 225+ problems on LeetCode, strengthening problem-solving skills in arrays, strings, binary trees, recursion, sorting, searching, and other data structures and algorithms. Continuously improving algorithmic thinking and coding efficiency.
+              Solved 260+ problems on LeetCode, strengthening problem-solving skills in arrays, strings, binary trees, recursion, sorting, searching, and other data structures and algorithms. Continuously improving algorithmic thinking and coding efficiency.
             </p>
           </div>
         </div>
