@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import fs from "fs";
 import path from "path";
+import crypto from "crypto";
 import multer from "multer";
 import { fileURLToPath } from "url";
 
@@ -240,8 +241,8 @@ const upload = multer({
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "debojitdey037@gmail.com";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "[REDACTED]";
-const SECRET_TOKEN = "[REDACTED_TOKEN]";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const SECRET_TOKEN = process.env.ADMIN_SECRET || crypto.randomBytes(32).toString("hex");
 
 function requireAdmin(req, res, next) {
   const authHeader = req.headers.authorization;
@@ -256,6 +257,9 @@ function requireAdmin(req, res, next) {
 }
 
 app.post("/api/auth/login", (req, res) => {
+  if (!ADMIN_PASSWORD) {
+    return res.status(503).json({ error: "Admin login is not configured on the server" });
+  }
   const { username, password } = req.body;
   if (
     (username === ADMIN_USERNAME || username === ADMIN_EMAIL) &&

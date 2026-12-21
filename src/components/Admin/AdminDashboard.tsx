@@ -267,7 +267,7 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
               <input
                 type="text"
                 className="admin-input"
-                placeholder="admin or debojitdey037@gmail.com"
+                placeholder="Username or email"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
@@ -290,12 +290,6 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
               {loading ? "Authenticating..." : "Sign In"}
             </button>
           </form>
-
-          <p className="admin-hint">
-            <strong>Default Credentials:</strong><br />
-            Username: <code>admin</code> or <code>debojitdey037@gmail.com</code><br />
-            Password: <code>[REDACTED]</code>
-          </p>
 
           <div style={{ marginTop: "24px", textAlign: "center" }}>
             <button
