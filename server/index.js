@@ -6,6 +6,12 @@ import crypto from "crypto";
 import multer from "multer";
 import { fileURLToPath } from "url";
 
+try {
+  process.loadEnvFile?.();
+} catch {
+  // .env is optional (e.g. in production where env vars are injected)
+}
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
