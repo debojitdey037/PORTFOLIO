@@ -77,6 +77,19 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
   };
 
   useEffect(() => {
+    if (token) {
+      fetch(`${API_BASE}/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((res) => {
+          if (res.status === 401 || res.status === 403) {
+            localStorage.removeItem("debojit_admin_token");
+            setToken(null);
+            setLoginError("Session expired. Please sign in again.");
+          }
+        })
+        .catch(() => {});
+    }
     fetchProjects();
     fetchCerts();
     fetchOpenSource();
@@ -443,7 +456,15 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
         headers: { Authorization: `Bearer ${token}` },
         body: data,
       });
-      if (!res.ok) throw new Error("Failed to upload cropped photo");
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem("debojit_admin_token");
+          setToken(null);
+          setLoginError("Session expired. Please sign in again.");
+        }
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Upload failed (${res.status})`);
+      }
       const updated = await res.json();
       setSettings(updated);
       setCropSrc(null);
@@ -467,7 +488,15 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
         headers: { Authorization: `Bearer ${token}` },
         body: data,
       });
-      if (!res.ok) throw new Error("Failed to upload resume PDF");
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem("debojit_admin_token");
+          setToken(null);
+          setLoginError("Session expired. Please sign in again.");
+        }
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Resume upload failed (${res.status})`);
+      }
       const updated = await res.json();
       setSettings(updated);
       setMessage({ text: "Resume updated! Old resume replaced.", type: "success" });

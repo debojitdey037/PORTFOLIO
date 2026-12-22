@@ -242,7 +242,11 @@ const upload = multer({
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "debojitdey037@gmail.com";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-const SECRET_TOKEN = process.env.ADMIN_SECRET || crypto.randomBytes(32).toString("hex");
+const SECRET_TOKEN =
+  process.env.ADMIN_SECRET ||
+  (ADMIN_PASSWORD
+    ? crypto.createHmac("sha256", ADMIN_PASSWORD).update(ADMIN_USERNAME).digest("hex")
+    : crypto.randomBytes(32).toString("hex"));
 
 function requireAdmin(req, res, next) {
   const authHeader = req.headers.authorization;
