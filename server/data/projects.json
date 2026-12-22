@@ -31,7 +31,6 @@
     "description": "Native Android expense tracker built with Jetpack Compose for declarative UI, Room database for local storage, and ML Kit for smart receipt scanning and categorisation.",
     "image": "/images/proj-spendwise.webp",
     "github": "https://github.com/debojitdey037/SPENDWISE-APP",
-    "demo": "https://github.com/debojitdey037/SPENDWISE-APP",
     "createdAt": "2026-11-11T21:23:19.497Z"
   },
   {
@@ -66,7 +65,6 @@
     "description": "Upload any PDF and chat with it instantly. Uses LangChain and FAISS vector search with OpenAI embeddings to deliver accurate, context-aware answers from your documents.",
     "image": "/images/proj-askmypdf.webp",
     "github": "https://github.com/debojitdey037/AskMyPDF",
-    "demo": "https://github.com/debojitdey037/AskMyPDF",
     "createdAt": "2026-11-11T21:23:19.497Z"
   }
 ]

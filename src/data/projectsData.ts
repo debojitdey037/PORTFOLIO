@@ -42,7 +42,6 @@ export const defaultProjects: Project[] = [
       "Native Android expense tracker built with Jetpack Compose for declarative UI, Room database for local storage, and ML Kit for smart receipt scanning and categorisation.",
     image: "/images/proj-spendwise.webp",
     github: "https://github.com/debojitdey037/SPENDWISE-APP",
-    demo: "https://github.com/debojitdey037/SPENDWISE-APP",
   },
   {
     id: "4",
@@ -75,6 +74,5 @@ export const defaultProjects: Project[] = [
       "Upload any PDF and chat with it instantly. Uses LangChain and FAISS vector search with OpenAI embeddings to deliver accurate, context-aware answers directly from your documents.",
     image: "/images/proj-askmypdf.webp",
     github: "https://github.com/debojitdey037/AskMyPDF",
-    demo: "https://github.com/debojitdey037/AskMyPDF",
   },
 ];

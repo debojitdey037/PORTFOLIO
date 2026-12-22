@@ -168,7 +168,7 @@ const OpenSource = () => {
       <div className="opensource-container section-container">
         <div className="os-header-row">
           <h2>
-            OpenSource <span>Achievements</span>
+            OpenSource <span>Contributions</span>
           </h2>
           <div className="os-total-pill">
             <span className="os-total-dot" />

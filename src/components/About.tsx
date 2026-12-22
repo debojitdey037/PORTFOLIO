@@ -44,8 +44,8 @@ const About = () => {
         <h3 className="title">About Me</h3>
         <p className="para">
           Hey! I&apos;m a{" "}
-          <span className="highlight">Computer Science student</span> and
-          aspiring <span className="highlight">Software Engineer</span> who
+          <span className="highlight">Computer Science student</span> and{" "}
+          <span className="highlight">Software Engineer</span> who
           loves turning ideas into clean, reliable code. I specialize in{" "}
           <span className="highlight">Full-Stack Development</span> and enjoy
           exploring <span className="highlight">AI/ML</span>—whether that means
