@@ -70,7 +70,21 @@ const Contact = () => {
               Designed and Developed <br /> by <span>Debojit Dey</span>
             </h2>
             <h5>
-              <MdCopyright /> 2026 Debojit Dey
+              <a
+                href="/admin"
+                aria-label="Admin Portal"
+                data-cursor="disable"
+                style={{
+                  color: "inherit",
+                  textDecoration: "none",
+                  cursor: "default",
+                  display: "inline-flex",
+                  alignItems: "center",
+                }}
+              >
+                <MdCopyright />
+              </a>{" "}
+              2026 Debojit Dey
             </h5>
           </div>
         </div>

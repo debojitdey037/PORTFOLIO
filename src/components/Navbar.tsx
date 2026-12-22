@@ -78,11 +78,6 @@ const Navbar = () => {
               <HoverLinks text="CONTACT" />
             </a>
           </li>
-          <li>
-            <a href="/admin" data-cursor="disable">
-              <HoverLinks text="ADMIN" />
-            </a>
-          </li>
         </ul>
       </div>
 
