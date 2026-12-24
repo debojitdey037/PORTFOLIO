@@ -12,6 +12,14 @@ try {
   // .env is optional (e.g. in production where env vars are injected)
 }
 
+const {
+  connectDb,
+  getCollectionDocs,
+  saveCollectionDocs,
+  getSingletonDoc,
+  saveSingletonDoc,
+} = await import("./db.js");
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -207,22 +215,12 @@ const initialProjects = [
   },
 ];
 
-function readProjects() {
-  try {
-    if (!fs.existsSync(dataFile)) {
-      fs.writeFileSync(dataFile, JSON.stringify(initialProjects, null, 2));
-      return initialProjects;
-    }
-    const raw = fs.readFileSync(dataFile, "utf-8");
-    return JSON.parse(raw);
-  } catch (err) {
-    console.error("Error reading projects:", err);
-    return initialProjects;
-  }
+async function readProjects() {
+  return getCollectionDocs("projects", dataFile, initialProjects);
 }
 
-function saveProjects(projects) {
-  fs.writeFileSync(dataFile, JSON.stringify(projects, null, 2), "utf-8");
+async function saveProjects(projects) {
+  return saveCollectionDocs("projects", dataFile, projects);
 }
 
 app.use(cors());
@@ -312,17 +310,17 @@ app.get("/api/auth/me", requireAdmin, (_req, res) => {
   });
 });
 
-app.get("/api/projects", (_req, res) => {
-  const projects = readProjects();
+app.get("/api/projects", async (_req, res) => {
+  const projects = await readProjects();
   res.json(projects);
 });
 
-app.post("/api/projects", requireAdmin, (req, res) => {
+app.post("/api/projects", requireAdmin, async (req, res) => {
   const { title, category, tools, description, image, link, github } = req.body;
   if (!title || !description) {
     return res.status(400).json({ error: "Title and description are required" });
   }
-  const projects = readProjects();
+  const projects = await readProjects();
   const newProject = {
     id: String(Date.now()),
     title: title.trim(),
@@ -335,14 +333,14 @@ app.post("/api/projects", requireAdmin, (req, res) => {
     createdAt: new Date().toISOString(),
   };
   projects.unshift(newProject);
-  saveProjects(projects);
+  await saveProjects(projects);
   res.status(201).json(newProject);
 });
 
-app.put("/api/projects/:id", requireAdmin, (req, res) => {
+app.put("/api/projects/:id", requireAdmin, async (req, res) => {
   const { id } = req.params;
   const { title, category, tools, description, image, link, github } = req.body;
-  const projects = readProjects();
+  const projects = await readProjects();
   const index = projects.findIndex((p) => p.id === id);
   if (index === -1) {
     return res.status(404).json({ error: "Project not found" });
@@ -358,19 +356,19 @@ app.put("/api/projects/:id", requireAdmin, (req, res) => {
     github: github !== undefined ? github : projects[index].github,
     updatedAt: new Date().toISOString(),
   };
-  saveProjects(projects);
+  await saveProjects(projects);
   res.json(projects[index]);
 });
 
-app.delete("/api/projects/:id", requireAdmin, (req, res) => {
+app.delete("/api/projects/:id", requireAdmin, async (req, res) => {
   const { id } = req.params;
-  let projects = readProjects();
+  let projects = await readProjects();
   const exists = projects.some((p) => p.id === id);
   if (!exists) {
     return res.status(404).json({ error: "Project not found" });
   }
   projects = projects.filter((p) => p.id !== id);
-  saveProjects(projects);
+  await saveProjects(projects);
   res.json({ success: true, message: "Project deleted successfully" });
 });
 
@@ -391,31 +389,23 @@ app.post("/api/upload", requireAdmin, upload.single("image"), (req, res) => {
   res.json({ url: fileUrl });
 });
 
-function readCerts() {
-  try {
-    if (!fs.existsSync(certFile)) {
-      fs.writeFileSync(certFile, JSON.stringify(initialCertifications, null, 2));
-      return initialCertifications;
-    }
-    return JSON.parse(fs.readFileSync(certFile, "utf-8"));
-  } catch {
-    return initialCertifications;
-  }
+async function readCerts() {
+  return getCollectionDocs("certifications", certFile, initialCertifications);
 }
-function saveCerts(data) {
-  fs.writeFileSync(certFile, JSON.stringify(data, null, 2), "utf-8");
+async function saveCerts(data) {
+  return saveCollectionDocs("certifications", certFile, data);
 }
 
-app.get("/api/certifications", (_req, res) => {
-  res.json(readCerts());
+app.get("/api/certifications", async (_req, res) => {
+  res.json(await readCerts());
 });
 
-app.post("/api/certifications", requireAdmin, (req, res) => {
+app.post("/api/certifications", requireAdmin, async (req, res) => {
   const { title, issuer, issuedDate, credentialId, credentialUrl, logo } = req.body;
   if (!title || !issuer) {
     return res.status(400).json({ error: "Title and issuer are required" });
   }
-  const certs = readCerts();
+  const certs = await readCerts();
   const newCert = {
     id: `cert-${Date.now()}`,
     title: title.trim(),
@@ -427,16 +417,16 @@ app.post("/api/certifications", requireAdmin, (req, res) => {
     createdAt: new Date().toISOString(),
   };
   certs.unshift(newCert);
-  saveCerts(certs);
+  await saveCerts(certs);
   res.status(201).json(newCert);
 });
 
-app.delete("/api/certifications/:id", requireAdmin, (req, res) => {
-  let certs = readCerts();
+app.delete("/api/certifications/:id", requireAdmin, async (req, res) => {
+  let certs = await readCerts();
   const exists = certs.some((c) => c.id === req.params.id);
   if (!exists) return res.status(404).json({ error: "Certification not found" });
   certs = certs.filter((c) => c.id !== req.params.id);
-  saveCerts(certs);
+  await saveCerts(certs);
   res.json({ success: true });
 });
 
@@ -452,20 +442,12 @@ const uploadPdf = multer({
   },
 });
 
-function readSettings() {
-  try {
-    if (!fs.existsSync(settingsFile)) {
-      fs.writeFileSync(settingsFile, JSON.stringify(initialSettings, null, 2));
-      return initialSettings;
-    }
-    return { ...initialSettings, ...JSON.parse(fs.readFileSync(settingsFile, "utf-8")) };
-  } catch {
-    return initialSettings;
-  }
+async function readSettings() {
+  return getSingletonDoc("settings", "site_settings", settingsFile, initialSettings);
 }
 
-function saveSettings(data) {
-  fs.writeFileSync(settingsFile, JSON.stringify(data, null, 2), "utf-8");
+async function saveSettings(data) {
+  return saveSingletonDoc("settings", "site_settings", settingsFile, data);
 }
 
 function removeUploadedFileIfPresent(fileUrl) {
@@ -479,20 +461,12 @@ function removeUploadedFileIfPresent(fileUrl) {
   }
 }
 
-function readOpenSource() {
-  try {
-    if (!fs.existsSync(openSourceFile)) {
-      fs.writeFileSync(openSourceFile, JSON.stringify(initialOpenSource, null, 2));
-      return initialOpenSource;
-    }
-    return JSON.parse(fs.readFileSync(openSourceFile, "utf-8"));
-  } catch {
-    return initialOpenSource;
-  }
+async function readOpenSource() {
+  return getCollectionDocs("opensource", openSourceFile, initialOpenSource);
 }
 
-function saveOpenSource(data) {
-  fs.writeFileSync(openSourceFile, JSON.stringify(data, null, 2), "utf-8");
+async function saveOpenSource(data) {
+  return saveCollectionDocs("opensource", openSourceFile, data);
 }
 
 const prCountCache = new Map();
@@ -536,13 +510,13 @@ async function fetchMergedPRCount(orgEntry) {
   return orgEntry.fallbackCount || 0;
 }
 
-app.get("/api/settings", (_req, res) => {
-  const { resumeData: _omitted, ...publicSettings } = readSettings();
+app.get("/api/settings", async (_req, res) => {
+  const { resumeData: _omitted, ...publicSettings } = await readSettings();
   res.json(publicSettings);
 });
 
-app.get("/api/resume", (_req, res) => {
-  const settings = readSettings();
+app.get("/api/resume", async (_req, res) => {
+  const settings = await readSettings();
   if (settings.resumeData) {
     const buf = Buffer.from(settings.resumeData, "base64");
     res.setHeader("Content-Type", "application/pdf");
@@ -559,11 +533,11 @@ app.get("/api/resume", (_req, res) => {
   res.status(404).json({ error: "Resume not found" });
 });
 
-app.post("/api/settings/photo", requireAdmin, upload.single("image"), (req, res) => {
+app.post("/api/settings/photo", requireAdmin, upload.single("image"), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: "No image file provided" });
   }
-  const settings = readSettings();
+  const settings = await readSettings();
   removeUploadedFileIfPresent(settings.profileImage);
 
   const filePath = path.join(uploadDir, req.file.filename);
@@ -572,16 +546,16 @@ app.post("/api/settings/photo", requireAdmin, upload.single("image"), (req, res)
   try { fs.unlinkSync(filePath); } catch {}
 
   settings.profileImage = dataUrl;
-  saveSettings(settings);
+  await saveSettings(settings);
   const { resumeData: _omitted, ...publicSettings } = settings;
   res.json(publicSettings);
 });
 
-app.post("/api/settings/resume", requireAdmin, uploadPdf.single("resume"), (req, res) => {
+app.post("/api/settings/resume", requireAdmin, uploadPdf.single("resume"), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: "No PDF file provided" });
   }
-  const settings = readSettings();
+  const settings = await readSettings();
   removeUploadedFileIfPresent(settings.resumeUrl);
 
   const filePath = path.join(uploadDir, req.file.filename);
@@ -591,13 +565,13 @@ app.post("/api/settings/resume", requireAdmin, uploadPdf.single("resume"), (req,
   settings.resumeData = buffer.toString("base64");
   settings.resumeUrl = "/api/resume";
   settings.resumeName = req.file.originalname;
-  saveSettings(settings);
+  await saveSettings(settings);
   const { resumeData: _omitted, ...publicSettings } = settings;
   res.json(publicSettings);
 });
 
 app.get("/api/opensource", async (_req, res) => {
-  const list = readOpenSource();
+  const list = await readOpenSource();
   let updated = false;
   const enriched = await Promise.all(
     list.map(async (item) => {
@@ -609,7 +583,7 @@ app.get("/api/opensource", async (_req, res) => {
       return { ...item, mergedCount };
     })
   );
-  if (updated) saveOpenSource(list);
+  if (updated) await saveOpenSource(list);
   res.json(enriched);
 });
 
@@ -618,7 +592,7 @@ app.post("/api/opensource", requireAdmin, async (req, res) => {
   if (!name || !program) {
     return res.status(400).json({ error: "Organization name and program (LFX/GSoC) are required" });
   }
-  const list = readOpenSource();
+  const list = await readOpenSource();
   const cleanOrg = (githubOrg || "").trim();
   const cleanRepo = (repo || "").trim();
   const defaultUrl = cleanRepo
@@ -639,12 +613,12 @@ app.post("/api/opensource", requireAdmin, async (req, res) => {
   const mergedCount = await fetchMergedPRCount(newEntry);
   newEntry.fallbackCount = Math.max(newEntry.fallbackCount, mergedCount);
   list.push(newEntry);
-  saveOpenSource(list);
+  await saveOpenSource(list);
   res.status(201).json({ ...newEntry, mergedCount: newEntry.fallbackCount });
 });
 
-app.put("/api/opensource/:id", requireAdmin, (req, res) => {
-  const list = readOpenSource();
+app.put("/api/opensource/:id", requireAdmin, async (req, res) => {
+  const list = await readOpenSource();
   const idx = list.findIndex((o) => o.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: "Organization not found" });
   const { name, program, githubOrg, repo, url, fallbackCount } = req.body;
@@ -657,32 +631,24 @@ app.put("/api/opensource/:id", requireAdmin, (req, res) => {
     url: url !== undefined ? url.trim() : list[idx].url,
     fallbackCount: fallbackCount !== undefined ? Number(fallbackCount) : list[idx].fallbackCount,
   };
-  saveOpenSource(list);
+  await saveOpenSource(list);
   res.json(list[idx]);
 });
 
-app.delete("/api/opensource/:id", requireAdmin, (req, res) => {
-  let list = readOpenSource();
+app.delete("/api/opensource/:id", requireAdmin, async (req, res) => {
+  let list = await readOpenSource();
   if (!list.some((o) => o.id === req.params.id)) {
     return res.status(404).json({ error: "Organization not found" });
   }
   list = list.filter((o) => o.id !== req.params.id);
-  saveOpenSource(list);
+  await saveOpenSource(list);
   res.json({ success: true });
 });
 
 let leetcodeCache = { data: null, ts: 0 };
 
-function readLeetcodeFallback() {
-  try {
-    if (!fs.existsSync(leetcodeFile)) {
-      fs.writeFileSync(leetcodeFile, JSON.stringify(initialLeetcode, null, 2));
-      return initialLeetcode;
-    }
-    return { ...initialLeetcode, ...JSON.parse(fs.readFileSync(leetcodeFile, "utf-8")) };
-  } catch {
-    return initialLeetcode;
-  }
+async function readLeetcodeFallback() {
+  return getSingletonDoc("settings", "leetcode_stats", leetcodeFile, initialLeetcode);
 }
 
 app.get("/api/leetcode", async (_req, res) => {
@@ -690,7 +656,7 @@ app.get("/api/leetcode", async (_req, res) => {
     return res.json(leetcodeCache.data);
   }
 
-  const fallback = readLeetcodeFallback();
+  const fallback = await readLeetcodeFallback();
   try {
     const resp = await fetch("https://leetcode.com/graphql", {
       method: "POST",
@@ -721,7 +687,7 @@ app.get("/api/leetcode", async (_req, res) => {
           updatedAt: new Date().toISOString(),
         };
         leetcodeCache = { data: liveData, ts: Date.now() };
-        fs.writeFileSync(leetcodeFile, JSON.stringify(liveData, null, 2), "utf-8");
+        await saveSingletonDoc("settings", "leetcode_stats", leetcodeFile, liveData);
         return res.json(liveData);
       }
     }
@@ -733,6 +699,7 @@ app.get("/api/leetcode", async (_req, res) => {
 });
 
 app.listen(PORT, () => {
+  connectDb();
   console.log(`Backend server running on http://localhost:${PORT}`);
 });
 
