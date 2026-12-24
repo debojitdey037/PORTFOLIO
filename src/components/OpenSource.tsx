@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { FaGithub, FaCodeBranch, FaExternalLinkAlt } from "react-icons/fa";
-import { API_BASE } from "../config/api";
+import { usePortfolio } from "../context/PortfolioProvider";
 import "./styles/OpenSource.css";
 
 export interface OpenSourceOrg {
@@ -156,18 +156,7 @@ const TiltOrgCard: React.FC<TiltCardProps> = ({ org, index }) => {
 };
 
 const OpenSource = () => {
-  const [orgs, setOrgs] = useState<OpenSourceOrg[]>(defaultOpenSourceOrgs);
-
-  useEffect(() => {
-    fetch(`${API_BASE}/opensource`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setOrgs(data);
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const { openSourceOrgs: orgs } = usePortfolio();
 
   const lfxOrgs = orgs.filter((o) => o.program === "LFX");
   const gsocOrgs = orgs.filter((o) => o.program === "GSoC");

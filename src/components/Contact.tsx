@@ -1,21 +1,11 @@
-import { useEffect, useState } from "react";
 import { MdArrowOutward, MdCopyright } from "react-icons/md";
-import { API_BASE, resolveAssetUrl } from "../config/api";
+import { resolveAssetUrl } from "../config/api";
+import { usePortfolio } from "../context/PortfolioProvider";
 import "./styles/Contact.css";
 
 const Contact = () => {
-  const [resumeUrl, setResumeUrl] = useState("/Debojit_Dey_Resume.pdf");
-
-  useEffect(() => {
-    fetch(`${API_BASE}/settings`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.resumeUrl) {
-          setResumeUrl(resolveAssetUrl(data.resumeUrl));
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const { settings } = usePortfolio();
+  const resumeUrl = resolveAssetUrl(settings.resumeUrl) || "/Debojit_Dey_Resume.pdf";
   return (
     <div className="contact-section section-container" id="contact">
       <div className="contact-container">

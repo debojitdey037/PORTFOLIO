@@ -6,7 +6,8 @@ export const SERVER_ORIGIN = API_BASE.startsWith("http")
 
 export function resolveAssetUrl(url: string): string {
   if (!url) return "";
-  if (url.startsWith("/uploads") && SERVER_ORIGIN) {
+  if (url.startsWith("data:") || url.startsWith("http")) return url;
+  if ((url.startsWith("/uploads") || url.startsWith("/api")) && SERVER_ORIGIN) {
     return `${SERVER_ORIGIN}${url}`;
   }
   return url;

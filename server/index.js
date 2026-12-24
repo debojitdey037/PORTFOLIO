@@ -226,8 +226,14 @@ function saveProjects(projects) {
 }
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 app.use("/uploads", express.static(uploadDir));
+app.use("/api", (_req, res, next) => {
+  res.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  res.set("Pragma", "no-cache");
+  res.set("Expires", "0");
+  next();
+});
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
@@ -372,6 +378,15 @@ app.post("/api/upload", requireAdmin, upload.single("image"), (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: "No image file provided" });
   }
+  try {
+    const filePath = path.join(uploadDir, req.file.filename);
+    const buffer = fs.readFileSync(filePath);
+    if (buffer.length <= 2 * 1024 * 1024) {
+      const dataUrl = `data:${req.file.mimetype};base64,${buffer.toString("base64")}`;
+      try { fs.unlinkSync(filePath); } catch {}
+      return res.json({ url: dataUrl });
+    }
+  } catch {}
   const fileUrl = `/uploads/${req.file.filename}`;
   res.json({ url: fileUrl });
 });
@@ -522,7 +537,26 @@ async function fetchMergedPRCount(orgEntry) {
 }
 
 app.get("/api/settings", (_req, res) => {
-  res.json(readSettings());
+  const { resumeData: _omitted, ...publicSettings } = readSettings();
+  res.json(publicSettings);
+});
+
+app.get("/api/resume", (_req, res) => {
+  const settings = readSettings();
+  if (settings.resumeData) {
+    const buf = Buffer.from(settings.resumeData, "base64");
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename="${settings.resumeName || "Debojit_Dey_Resume.pdf"}"`
+    );
+    return res.send(buf);
+  }
+  const defaultPdf = path.join(__dirname, "../public/Debojit_Dey_Resume.pdf");
+  if (fs.existsSync(defaultPdf)) {
+    return res.sendFile(defaultPdf);
+  }
+  res.status(404).json({ error: "Resume not found" });
 });
 
 app.post("/api/settings/photo", requireAdmin, upload.single("image"), (req, res) => {
@@ -531,9 +565,16 @@ app.post("/api/settings/photo", requireAdmin, upload.single("image"), (req, res)
   }
   const settings = readSettings();
   removeUploadedFileIfPresent(settings.profileImage);
-  settings.profileImage = `/uploads/${req.file.filename}`;
+
+  const filePath = path.join(uploadDir, req.file.filename);
+  const buffer = fs.readFileSync(filePath);
+  const dataUrl = `data:${req.file.mimetype};base64,${buffer.toString("base64")}`;
+  try { fs.unlinkSync(filePath); } catch {}
+
+  settings.profileImage = dataUrl;
   saveSettings(settings);
-  res.json(settings);
+  const { resumeData: _omitted, ...publicSettings } = settings;
+  res.json(publicSettings);
 });
 
 app.post("/api/settings/resume", requireAdmin, uploadPdf.single("resume"), (req, res) => {
@@ -542,10 +583,17 @@ app.post("/api/settings/resume", requireAdmin, uploadPdf.single("resume"), (req,
   }
   const settings = readSettings();
   removeUploadedFileIfPresent(settings.resumeUrl);
-  settings.resumeUrl = `/uploads/${req.file.filename}`;
+
+  const filePath = path.join(uploadDir, req.file.filename);
+  const buffer = fs.readFileSync(filePath);
+  try { fs.unlinkSync(filePath); } catch {}
+
+  settings.resumeData = buffer.toString("base64");
+  settings.resumeUrl = "/api/resume";
   settings.resumeName = req.file.originalname;
   saveSettings(settings);
-  res.json(settings);
+  const { resumeData: _omitted, ...publicSettings } = settings;
+  res.json(publicSettings);
 });
 
 app.get("/api/opensource", async (_req, res) => {

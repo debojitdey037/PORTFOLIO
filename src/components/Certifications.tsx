@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
 import "./styles/Certifications.css";
 import { FiExternalLink, FiAward } from "react-icons/fi";
-import { API_BASE } from "../config/api";
+import { usePortfolio } from "../context/PortfolioProvider";
 
 export interface Certification {
   id: string;
@@ -35,16 +34,7 @@ const defaultCertifications: Certification[] = [
 ];
 
 const Certifications = () => {
-  const [certs, setCerts] = useState<Certification[]>(defaultCertifications);
-
-  useEffect(() => {
-    fetch(`${API_BASE}/certifications`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) setCerts(data);
-      })
-      .catch(() => {});
-  }, []);
+  const { certifications: certs } = usePortfolio();
 
   return (
     <section className="cert-section section-container" id="certifications">

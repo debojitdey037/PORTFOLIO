@@ -1,20 +1,10 @@
-import { useEffect, useState } from "react";
-import { API_BASE, resolveAssetUrl } from "../config/api";
+import { resolveAssetUrl } from "../config/api";
+import { usePortfolio } from "../context/PortfolioProvider";
 import "./styles/About.css";
 
 const About = () => {
-  const [profileImage, setProfileImage] = useState("/images/profile.jpg");
-
-  useEffect(() => {
-    fetch(`${API_BASE}/settings`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.profileImage) {
-          setProfileImage(resolveAssetUrl(data.profileImage));
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const { settings } = usePortfolio();
+  const profileImage = resolveAssetUrl(settings.profileImage) || "/images/profile.jpg";
 
   return (
     <div className="about-section" id="about">

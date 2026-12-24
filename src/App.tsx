@@ -5,6 +5,7 @@ const CharacterModel = lazy(() => import("./components/Character"));
 const MainContainer = lazy(() => import("./components/MainContainer"));
 const AdminDashboard = lazy(() => import("./components/Admin/AdminDashboard"));
 import { LoadingProvider } from "./context/LoadingProvider";
+import { PortfolioProvider } from "./context/PortfolioProvider";
 
 const App = () => {
   const [isAdminView, setIsAdminView] = useState(
@@ -35,19 +36,21 @@ const App = () => {
 
   if (isAdminView) {
     return (
-      <Suspense fallback={<div style={{ color: "#fff", padding: "40px" }}>Loading Admin...</div>}>
-        <AdminDashboard
-          onExit={() => {
-            window.history.pushState({}, "", "/");
-            setIsAdminView(false);
-          }}
-        />
-      </Suspense>
+      <PortfolioProvider>
+        <Suspense fallback={<div style={{ color: "#fff", padding: "40px" }}>Loading Admin...</div>}>
+          <AdminDashboard
+            onExit={() => {
+              window.history.pushState({}, "", "/");
+              setIsAdminView(false);
+            }}
+          />
+        </Suspense>
+      </PortfolioProvider>
     );
   }
 
   return (
-    <>
+    <PortfolioProvider>
       <LoadingProvider>
         <Suspense>
           <MainContainer>
@@ -57,7 +60,7 @@ const App = () => {
           </MainContainer>
         </Suspense>
       </LoadingProvider>
-    </>
+    </PortfolioProvider>
   );
 };
 

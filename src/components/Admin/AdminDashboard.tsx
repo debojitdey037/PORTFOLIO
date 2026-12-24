@@ -1,16 +1,27 @@
 import React, { useState, useEffect } from "react";
 import "../styles/Admin.css";
-import { Project, defaultProjects } from "../../data/projectsData";
-import { Certification, defaultCertifications } from "../Certifications";
-import { OpenSourceOrg, defaultOpenSourceOrgs } from "../OpenSource";
+import { Project } from "../../data/projectsData";
+import { Certification } from "../Certifications";
+import { OpenSourceOrg } from "../OpenSource";
 import { FiPlus, FiEdit2, FiTrash2, FiLogOut, FiArrowLeft, FiUpload, FiCheck, FiAward, FiGitPullRequest, FiUser } from "react-icons/fi";
 import { API_BASE, resolveAssetUrl } from "../../config/api";
+import { usePortfolio } from "../../context/PortfolioProvider";
 
 interface Props {
   onExit: () => void;
 }
 
 export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
+  const {
+    projects,
+    certifications: certs,
+    openSourceOrgs,
+    settings,
+    setProjectsState,
+    setCertificationsState,
+    setOpenSourceState,
+    setSettingsState,
+  } = usePortfolio();
   const [token, setToken] = useState<string | null>(
     localStorage.getItem("debojit_admin_token")
   );
@@ -20,26 +31,17 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"projects" | "certifications" | "opensource" | "profile">("projects");
 
-  const [projects, setProjects] = useState<Project[]>(defaultProjects);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
 
-  const [certs, setCerts] = useState<Certification[]>(defaultCertifications);
   const [isCertModalOpen, setIsCertModalOpen] = useState(false);
   const [certForm, setCertForm] = useState<Partial<Certification>>({
     title: "", issuer: "", issuedDate: "", credentialId: "", credentialUrl: "", logo: "",
   });
 
-  const [openSourceOrgs, setOpenSourceOrgs] = useState<OpenSourceOrg[]>(defaultOpenSourceOrgs);
   const [isOsModalOpen, setIsOsModalOpen] = useState(false);
   const [osForm, setOsForm] = useState<Partial<OpenSourceOrg>>({
     name: "", program: "LFX", githubOrg: "", repo: "", url: "", fallbackCount: 1,
-  });
-
-  const [settings, setSettings] = useState<{ profileImage: string; resumeUrl: string; resumeName: string }>({
-    profileImage: "/images/profile.jpg",
-    resumeUrl: "/Debojit_Dey_Resume.pdf",
-    resumeName: "Debojit_Dey_Resume.pdf",
   });
 
   const [cropSrc, setCropSrc] = useState<string | null>(null);
@@ -63,23 +65,21 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
 
   const fetchProjects = async () => {
     try {
-      const res = await fetch(`${API_BASE}/projects`);
+      const res = await fetch(`${API_BASE}/projects?_t=${Date.now()}`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          setProjects(data);
-          return;
+        if (Array.isArray(data)) {
+          setProjectsState(data);
         }
       }
-    } catch {
-      
-    }
+    } catch {}
   };
 
   useEffect(() => {
     if (token) {
       fetch(`${API_BASE}/auth/me`, {
         headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
       })
         .then((res) => {
           if (res.status === 401 || res.status === 403) {
@@ -98,30 +98,30 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
 
   const fetchCerts = async () => {
     try {
-      const res = await fetch(`${API_BASE}/certifications`);
+      const res = await fetch(`${API_BASE}/certifications?_t=${Date.now()}`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) setCerts(data);
+        if (Array.isArray(data)) setCertificationsState(data);
       }
     } catch {}
   };
 
   const fetchOpenSource = async () => {
     try {
-      const res = await fetch(`${API_BASE}/opensource`);
+      const res = await fetch(`${API_BASE}/opensource?_t=${Date.now()}`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) setOpenSourceOrgs(data);
+        if (Array.isArray(data)) setOpenSourceState(data);
       }
     } catch {}
   };
 
   const fetchSettings = async () => {
     try {
-      const res = await fetch(`${API_BASE}/settings`);
+      const res = await fetch(`${API_BASE}/settings?_t=${Date.now()}`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        setSettings((prev) => ({ ...prev, ...data }));
+        setSettingsState({ ...settings, ...data });
       }
     } catch {}
   };
@@ -466,7 +466,7 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
         throw new Error(errData.error || `Upload failed (${res.status})`);
       }
       const updated = await res.json();
-      setSettings(updated);
+      setSettingsState(updated);
       setCropSrc(null);
       setMessage({ text: "Circular photo trimmed & saved!", type: "success" });
     } catch (err: any) {
@@ -498,7 +498,7 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
         throw new Error(errData.error || `Resume upload failed (${res.status})`);
       }
       const updated = await res.json();
-      setSettings(updated);
+      setSettingsState(updated);
       setMessage({ text: "Resume updated! Old resume replaced.", type: "success" });
     } catch (err: any) {
       setMessage({ text: err.message || "Upload error", type: "error" });

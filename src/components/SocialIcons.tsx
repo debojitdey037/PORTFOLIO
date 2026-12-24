@@ -9,23 +9,14 @@ import {
 } from "react-icons/si";
 import "./styles/SocialIcons.css";
 import { TbNotes } from "react-icons/tb";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import HoverLinks from "./HoverLinks";
-import { API_BASE, resolveAssetUrl } from "../config/api";
+import { resolveAssetUrl } from "../config/api";
+import { usePortfolio } from "../context/PortfolioProvider";
 
 const SocialIcons = () => {
-  const [resumeUrl, setResumeUrl] = useState("/Debojit_Dey_Resume.pdf");
-
-  useEffect(() => {
-    fetch(`${API_BASE}/settings`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.resumeUrl) {
-          setResumeUrl(resolveAssetUrl(data.resumeUrl));
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const { settings } = usePortfolio();
+  const resumeUrl = resolveAssetUrl(settings.resumeUrl) || "/Debojit_Dey_Resume.pdf";
   useEffect(() => {
     const social = document.getElementById("social") as HTMLElement;
     if (!social) return;

@@ -1,23 +1,19 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import "./styles/Work.css";
-import { Project, defaultProjects } from "../data/projectsData";
 import { FaGithub, FaExternalLinkAlt, FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { API_BASE } from "../config/api";
+import { usePortfolio } from "../context/PortfolioProvider";
 
 const Work = () => {
-  const [projects, setProjects] = useState<Project[]>(defaultProjects);
+  const { projects } = usePortfolio();
   const [current, setCurrent] = useState(0);
   const [animating, setAnimating] = useState(false);
   const autoRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    fetch(`${API_BASE}/projects`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) setProjects(data);
-      })
-      .catch(() => {});
-  }, []);
+    if (current >= projects.length && projects.length > 0) {
+      setCurrent(0);
+    }
+  }, [projects.length, current]);
 
   const goTo = useCallback(
     (index: number) => {

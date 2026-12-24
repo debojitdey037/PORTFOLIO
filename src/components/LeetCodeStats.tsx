@@ -2,26 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { SiLeetcode } from "react-icons/si";
 import { FaExternalLinkAlt, FaFire, FaTrophy } from "react-icons/fa";
-import { API_BASE } from "../config/api";
+import { usePortfolio } from "../context/PortfolioProvider";
 import "./styles/LeetCodeStats.css";
-
-interface LeetCodeData {
-  username: string;
-  totalSolved: number;
-  easySolved: number;
-  mediumSolved: number;
-  hardSolved: number;
-  ranking: number;
-}
-
-const DEFAULT_LEETCODE: LeetCodeData = {
-  username: "Coder_2006_24",
-  totalSolved: 261,
-  easySolved: 199,
-  mediumSolved: 56,
-  hardSolved: 6,
-  ranking: 646692,
-};
 
 interface DifficultyCardProps {
   label: "Easy" | "Medium" | "Hard";
@@ -105,21 +87,10 @@ const DifficultyCard3D: React.FC<DifficultyCardProps> = ({
 };
 
 const LeetCodeStats = () => {
-  const [stats, setStats] = useState<LeetCodeData>(DEFAULT_LEETCODE);
-  const [displayTotal, setDisplayTotal] = useState<number>(DEFAULT_LEETCODE.totalSolved);
+  const { leetcode: stats } = usePortfolio();
+  const [displayTotal, setDisplayTotal] = useState<number>(stats.totalSolved);
   const canvasWrapRef = useRef<HTMLDivElement>(null);
   const mouseRef = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
-
-  useEffect(() => {
-    fetch(`${API_BASE}/leetcode`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && typeof data.totalSolved === "number") {
-          setStats(data);
-        }
-      })
-      .catch(() => {});
-  }, []);
 
   // Smooth count-up animation when stats update
   useEffect(() => {
