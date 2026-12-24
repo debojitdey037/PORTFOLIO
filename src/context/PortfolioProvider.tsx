@@ -5,7 +5,7 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { API_BASE } from "../config/api";
+import { API_BASE, resolveAssetUrl } from "../config/api";
 import { Project, defaultProjects } from "../data/projectsData";
 import { Certification, defaultCertifications } from "../components/Certifications";
 import { OpenSourceOrg, defaultOpenSourceOrgs } from "../components/OpenSource";
@@ -165,6 +165,10 @@ export const PortfolioProvider: React.FC<React.PropsWithChildren> = ({
       const merged = { ...DEFAULT_SETTINGS, ...s };
       setSettings(merged);
       writeCache({ settings: merged });
+      if (merged.profileImage) {
+        const preload = new Image();
+        preload.src = resolveAssetUrl(merged.profileImage);
+      }
     }
     if (lc && typeof lc.totalSolved === "number") {
       setLeetcode(lc);

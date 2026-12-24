@@ -14,6 +14,8 @@ const About = () => {
             <img
               src={profileImage}
               alt="Debojit Dey"
+              loading="eager"
+              decoding="async"
               className={`about-avatar-img ${profileImage === "/images/profile.jpg" ? "about-avatar-default" : ""}`}
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).src = "/images/profile.jpg";

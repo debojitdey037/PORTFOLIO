@@ -421,7 +421,7 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
         img.src = cropSrc;
       });
 
-      const size = 512;
+      const size = 256;
       const canvas = document.createElement("canvas");
       canvas.width = size;
       canvas.height = size;
@@ -445,12 +445,12 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
       ctx.restore();
 
       const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob((b) => resolve(b), "image/png", 0.95)
+        canvas.toBlob((b) => resolve(b), "image/webp", 0.88)
       );
       if (!blob) throw new Error("Failed to export cropped image");
 
       const data = new FormData();
-      data.append("image", blob, "profile-cropped.png");
+      data.append("image", blob, "profile-cropped.webp");
       const res = await fetch(`${API_BASE}/settings/photo`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
