@@ -73,6 +73,15 @@ const initialOpenSource = [
     fallbackCount: 1,
   },
   {
+    id: "os-sugarlabs",
+    name: "Sugar Labs",
+    program: "GSoC",
+    githubOrg: "sugarlabs",
+    repo: "sugarlabs/musicblocks",
+    url: "https://github.com/sugarlabs/musicblocks/pulls?q=is%3Apr+author%3Adebojitdey037+is%3Amerged",
+    fallbackCount: 3,
+  },
+  {
     id: "os-meshery",
     name: "Meshery",
     program: "LFX",
