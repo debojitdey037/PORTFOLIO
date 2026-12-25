@@ -319,7 +319,7 @@ h2.landing-info-h2 {
   .landing-intro {
     top: 50%;
     left: auto;
-    right: 70%;
+    right: 66%;
     transform: translate(0%, -50%);
   }
 
@@ -330,7 +330,7 @@ h2.landing-info-h2 {
     text-align: left;
     transform: translate(0%, -50%);
     right: auto;
-    left: 70%;
+    left: 65%;
   }
 }
 @media screen and (min-width: 1600px) {
@@ -358,7 +358,7 @@ h2.landing-info-h2 {
 }
 @media screen and (min-width: 1025px) {
   .landing-container {
-    --role: clamp(18px, 1.7vw, 38px);
+    --role: clamp(16px, 1.45vw, 32px);
   }
 }
 
@@ -374,13 +374,13 @@ h2.landing-info-h2 {
   margin-top: calc(var(--role) * -0.45);
   margin-left: 0.4em;
   letter-spacing: 1px;
-  min-width: 14em;
+  min-width: 0;
 }
 h2.landing-info-h2 {
-  font-size: calc(var(--role) * 1.1);
+  font-size: calc(var(--role) * 1.05);
   line-height: 0.85;
   margin: 0 0 0 -5px;
-  min-width: 14em;
+  min-width: 0;
 }
 .landing-info h2 div {
   white-space: nowrap;
