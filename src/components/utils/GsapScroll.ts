@@ -77,7 +77,6 @@ export function setCharTimeline(
           { z: 75, y: 8.4, duration: 6, delay: 2, ease: "power3.inOut" },
           0
         )
-        .to(".about-section", { y: "30%", duration: 6 }, 0)
         .fromTo(
           ".character-model",
           { pointerEvents: "inherit", xPercent: -50 },
