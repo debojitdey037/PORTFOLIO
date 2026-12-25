@@ -361,8 +361,17 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(osForm),
       });
-      if (!res.ok) throw new Error("Failed to add organization");
-      await fetchOpenSource();
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem("debojit_admin_token");
+          setToken(null);
+          setLoginError("Session expired. Please sign in again.");
+        }
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Failed to add organization");
+      }
+      const created = await res.json();
+      setOpenSourceState([...openSourceOrgs, created]);
       setIsOsModalOpen(false);
       setOsForm({ name: "", program: "LFX", githubOrg: "", repo: "", url: "", fallbackCount: 1 });
       setMessage({ text: "Organization added! Live PR count synced.", type: "success" });
@@ -372,14 +381,22 @@ export const AdminDashboard: React.FC<Props> = ({ onExit }) => {
   };
 
   const handleDeleteOsOrg = async (id: string, name: string) => {
-    if (!window.confirm(`Delete "${name}" from OpenSource Achievements?`)) return;
+    if (!window.confirm(`Delete "${name}" from OpenSource Contributions?`)) return;
     try {
       const res = await fetch(`${API_BASE}/opensource/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error("Failed to delete");
-      await fetchOpenSource();
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem("debojit_admin_token");
+          setToken(null);
+          setLoginError("Session expired. Please sign in again.");
+        }
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || "Failed to delete");
+      }
+      setOpenSourceState(openSourceOrgs.filter((o) => o.id !== id));
       setMessage({ text: "Organization deleted!", type: "success" });
     } catch (err: any) {
       setMessage({ text: err.message, type: "error" });
