@@ -58,11 +58,23 @@ export async function getCollectionDocs(collectionName, fallbackFile, initialDat
     if (docs.length === 0) {
       const seed = readJsonFallback(fallbackFile, initialData);
       if (Array.isArray(seed) && seed.length > 0) {
-        await col.insertMany(seed.map((d) => ({ ...d })));
+        const ops = seed.map((d) => ({
+          updateOne: {
+            filter: { id: d.id },
+            update: { $setOnInsert: { ...d } },
+            upsert: true,
+          },
+        }));
+        await col.bulkWrite(ops, { ordered: false });
       }
       return seed;
     }
-    return docs;
+    const seen = new Set();
+    return docs.filter((d) => {
+      if (!d.id || seen.has(d.id)) return false;
+      seen.add(d.id);
+      return true;
+    });
   } catch (err) {
     console.error(`MongoDB read error (${collectionName}):`, err.message);
     return readJsonFallback(fallbackFile, initialData);
