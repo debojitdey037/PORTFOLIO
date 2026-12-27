@@ -165,11 +165,15 @@ const TiltOrgCard: React.FC<TiltCardProps> = ({ org, index }) => {
   );
 };
 
+const sortByMergedDesc = (a: OpenSourceOrg, b: OpenSourceOrg) =>
+  (b.mergedCount ?? b.fallbackCount ?? 0) - (a.mergedCount ?? a.fallbackCount ?? 0) ||
+  a.name.localeCompare(b.name);
+
 const OpenSource = () => {
   const { openSourceOrgs: orgs } = usePortfolio();
 
-  const lfxOrgs = orgs.filter((o) => o.program === "LFX");
-  const gsocOrgs = orgs.filter((o) => o.program === "GSoC");
+  const lfxOrgs = orgs.filter((o) => o.program === "LFX").sort(sortByMergedDesc);
+  const gsocOrgs = orgs.filter((o) => o.program === "GSoC").sort(sortByMergedDesc);
   const totalMerged = orgs.reduce((sum, o) => sum + (o.mergedCount ?? o.fallbackCount ?? 0), 0);
 
   return (

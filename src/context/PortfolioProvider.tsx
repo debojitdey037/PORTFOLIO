@@ -26,7 +26,7 @@ export interface LeetCodeData {
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
-  profileImage: "/images/profile.jpg",
+  profileImage: "/images/profile-avatar.jpg",
   resumeUrl: "/Debojit_Dey_Resume.pdf",
   resumeName: "Debojit_Dey_Resume.pdf",
 };

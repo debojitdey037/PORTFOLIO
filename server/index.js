@@ -56,7 +56,7 @@ const initialLeetcode = {
 };
 
 const initialSettings = {
-  profileImage: "/images/profile.jpg",
+  profileImage: "/images/profile-avatar.jpg",
   resumeUrl: "/Debojit_Dey_Resume.pdf",
   resumeName: "Debojit_Dey_Resume.pdf",
 };
@@ -593,6 +593,7 @@ app.get("/api/opensource", async (_req, res) => {
     })
   );
   if (updated) await saveOpenSource(list);
+  enriched.sort((a, b) => (b.mergedCount || 0) - (a.mergedCount || 0) || a.name.localeCompare(b.name));
   res.json(enriched);
 });
 

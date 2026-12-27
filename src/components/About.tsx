@@ -4,7 +4,7 @@ import "./styles/About.css";
 
 const About = () => {
   const { settings } = usePortfolio();
-  const profileImage = resolveAssetUrl(settings.profileImage) || "/images/profile.jpg";
+  const profileImage = resolveAssetUrl(settings.profileImage) || "/images/profile-avatar.jpg";
 
   return (
     <div className="about-section" id="about">
@@ -16,9 +16,9 @@ const About = () => {
               alt="Debojit Dey"
               loading="eager"
               decoding="async"
-              className={`about-avatar-img ${profileImage === "/images/profile.jpg" ? "about-avatar-default" : ""}`}
+              className="about-avatar-img"
               onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = "/images/profile.jpg";
+                (e.currentTarget as HTMLImageElement).src = "/images/profile-avatar.jpg";
               }}
             />
           </div>
