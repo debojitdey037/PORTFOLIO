@@ -301,7 +301,7 @@ h2.landing-info-h2 {
   .landing-intro {
     top: 50%;
     left: auto;
-    right: 66%;
+    right: 71%;
     transform: translate(0%, -50%);
   }
 
@@ -312,14 +312,14 @@ h2.landing-info-h2 {
     text-align: left;
     transform: translate(0%, -50%);
     right: auto;
-    left: 66%;
+    left: 68%;
   }
 }
 @media screen and (min-width: 1200px) {
   .landing-intro {
     top: 50%;
     left: auto;
-    right: 66%;
+    right: 72%;
     transform: translate(0%, -50%);
   }
 
@@ -330,7 +330,7 @@ h2.landing-info-h2 {
     text-align: left;
     transform: translate(0%, -50%);
     right: auto;
-    left: 65%;
+    left: 69%;
   }
 }
 @media screen and (min-width: 1600px) {
@@ -358,7 +358,7 @@ h2.landing-info-h2 {
 }
 @media screen and (min-width: 1025px) {
   .landing-container {
-    --role: clamp(16px, 1.45vw, 32px);
+    --role: clamp(15px, 1.35vw, 30px);
   }
 }
 
