@@ -116,6 +116,15 @@ const initialOpenSource = [
     url: "https://github.com/kubescape/kubescape.io/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037",
     fallbackCount: 1,
   },
+  {
+    id: "os-backstage",
+    name: "Backstage",
+    program: "LFX",
+    githubOrg: "backstage",
+    repo: "backstage/backstage",
+    url: "https://github.com/backstage/backstage/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037",
+    fallbackCount: 1,
+  },
 ];
 
 const initialCertifications = [
