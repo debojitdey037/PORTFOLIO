@@ -72,12 +72,24 @@ export async function getCollectionDocs(collectionName, fallbackFile, initialDat
 export async function saveCollectionDocs(collectionName, fallbackFile, docs) {
   writeJsonFallback(fallbackFile, docs);
   const database = await connectDb();
-  if (!database) return;
+  if (!database || !Array.isArray(docs)) return;
   try {
     const col = database.collection(collectionName);
-    await col.deleteMany({});
-    if (Array.isArray(docs) && docs.length > 0) {
-      await col.insertMany(docs.map((d) => ({ ...d })));
+    if (docs.length === 0) {
+      await col.deleteMany({});
+      return;
+    }
+    const ids = docs.map((d) => d.id).filter(Boolean);
+    const ops = docs.map((d) => ({
+      updateOne: {
+        filter: { id: d.id },
+        update: { $set: { ...d } },
+        upsert: true,
+      },
+    }));
+    await col.bulkWrite(ops, { ordered: false });
+    if (ids.length > 0) {
+      await col.deleteMany({ id: { $nin: ids } });
     }
   } catch (err) {
     console.error(`MongoDB write error (${collectionName}):`, err.message);
