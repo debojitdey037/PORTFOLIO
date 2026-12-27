@@ -44,14 +44,28 @@ const leetcodeFile = path.join(dataDir, "leetcode.json");
 
 const GITHUB_USERNAME = process.env.GITHUB_USERNAME || "debojitdey037";
 const LEETCODE_USERNAME = process.env.LEETCODE_USERNAME || "Coder_2006_24";
+const CODEFORCES_HANDLE = process.env.CODEFORCES_HANDLE || "Debojit4_0_2";
+const CODECHEF_HANDLE = process.env.CODECHEF_HANDLE || "code_hard2006";
 
 const initialLeetcode = {
   username: LEETCODE_USERNAME,
-  totalSolved: 261,
-  easySolved: 199,
+  totalSolved: 267,
+  easySolved: 205,
   mediumSolved: 56,
   hardSolved: 6,
-  ranking: 646692,
+  ranking: 626081,
+  codeforces: {
+    handle: CODEFORCES_HANDLE,
+    rating: 912,
+    maxRating: 942,
+    rank: "newbie",
+  },
+  codechef: {
+    handle: CODECHEF_HANDLE,
+    rating: 1193,
+    maxRating: 1193,
+    stars: "1★",
+  },
   updatedAt: new Date().toISOString(),
 };
 
@@ -661,51 +675,120 @@ async function readLeetcodeFallback() {
   return getSingletonDoc("settings", "leetcode_stats", leetcodeFile, initialLeetcode);
 }
 
+async function fetchCodeforcesRating(fallback) {
+  try {
+    const resp = await fetch(
+      `https://codeforces.com/api/user.info?handles=${encodeURIComponent(CODEFORCES_HANDLE)}`
+    );
+    if (resp.ok) {
+      const json = await resp.json();
+      const u = json?.result?.[0];
+      if (u) {
+        return {
+          handle: u.handle || CODEFORCES_HANDLE,
+          rating: typeof u.rating === "number" ? u.rating : fallback.rating,
+          maxRating: typeof u.maxRating === "number" ? u.maxRating : fallback.maxRating,
+          rank: u.rank || fallback.rank,
+        };
+      }
+    }
+  } catch {}
+  return fallback;
+}
+
+async function fetchCodechefRating(fallback) {
+  try {
+    const resp = await fetch(
+      `https://www.codechef.com/users/${encodeURIComponent(CODECHEF_HANDLE)}`,
+      {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; PortfolioBot/1.0)",
+        },
+      }
+    );
+    if (resp.ok) {
+      const html = await resp.text();
+      const ratingMatch = html.match(/<div class="rating-number">\s*(\d+)/);
+      const maxMatch = html.match(/Highest Rating\s+(\d+)/);
+      const starMatch = html.match(/<span class="rating">\s*([^<]+)/);
+      if (ratingMatch) {
+        const rating = Number(ratingMatch[1]);
+        const maxRating = maxMatch ? Number(maxMatch[1]) : Math.max(rating, fallback.maxRating || 0);
+        const stars = starMatch ? starMatch[1].trim() : fallback.stars;
+        return {
+          handle: CODECHEF_HANDLE,
+          rating,
+          maxRating,
+          stars,
+        };
+      }
+    }
+  } catch {}
+  return fallback;
+}
+
 app.get("/api/leetcode", async (_req, res) => {
   if (leetcodeCache.data && Date.now() - leetcodeCache.ts < PR_CACHE_TTL_MS) {
     return res.json(leetcodeCache.data);
   }
 
   const fallback = await readLeetcodeFallback();
-  try {
-    const resp = await fetch("https://leetcode.com/graphql", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "User-Agent": "debojit-portfolio-backend",
-      },
-      body: JSON.stringify({
-        query:
-          "query getUserProfile($username: String!) { matchedUser(username: $username) { username profile { ranking } submitStats: submitStatsGlobal { acSubmissionNum { difficulty count } } } }",
-        variables: { username: LEETCODE_USERNAME },
-      }),
-    });
+  const cfFallback = fallback.codeforces || initialLeetcode.codeforces;
+  const ccFallback = fallback.codechef || initialLeetcode.codechef;
 
-    if (resp.ok) {
-      const json = await resp.json();
-      const user = json?.data?.matchedUser;
-      const stats = user?.submitStats?.acSubmissionNum;
-      if (Array.isArray(stats)) {
-        const findCount = (diff) => stats.find((s) => s.difficulty === diff)?.count ?? 0;
-        const liveData = {
-          username: user.username || LEETCODE_USERNAME,
-          totalSolved: Math.max(findCount("All"), fallback.totalSolved),
-          easySolved: Math.max(findCount("Easy"), fallback.easySolved),
-          mediumSolved: Math.max(findCount("Medium"), fallback.mediumSolved),
-          hardSolved: Math.max(findCount("Hard"), fallback.hardSolved),
-          ranking: user?.profile?.ranking || fallback.ranking,
-          updatedAt: new Date().toISOString(),
-        };
-        leetcodeCache = { data: liveData, ts: Date.now() };
-        await saveSingletonDoc("settings", "leetcode_stats", leetcodeFile, liveData);
-        return res.json(liveData);
-      }
-    }
-  } catch {
-    // Fall back to stored stats
-  }
+  const [lcResult, cfResult, ccResult] = await Promise.all([
+    (async () => {
+      try {
+        const resp = await fetch("https://leetcode.com/graphql", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "User-Agent": "debojit-portfolio-backend",
+          },
+          body: JSON.stringify({
+            query:
+              "query getUserProfile($username: String!) { matchedUser(username: $username) { username profile { ranking } submitStats: submitStatsGlobal { acSubmissionNum { difficulty count } } } }",
+            variables: { username: LEETCODE_USERNAME },
+          }),
+        });
+        if (resp.ok) {
+          const json = await resp.json();
+          const user = json?.data?.matchedUser;
+          const stats = user?.submitStats?.acSubmissionNum;
+          if (Array.isArray(stats)) {
+            const findCount = (diff) => stats.find((s) => s.difficulty === diff)?.count ?? 0;
+            return {
+              username: user.username || LEETCODE_USERNAME,
+              totalSolved: Math.max(findCount("All"), fallback.totalSolved || 0),
+              easySolved: Math.max(findCount("Easy"), fallback.easySolved || 0),
+              mediumSolved: Math.max(findCount("Medium"), fallback.mediumSolved || 0),
+              hardSolved: Math.max(findCount("Hard"), fallback.hardSolved || 0),
+              ranking: user?.profile?.ranking || fallback.ranking,
+            };
+          }
+        }
+      } catch {}
+      return null;
+    })(),
+    fetchCodeforcesRating(cfFallback),
+    fetchCodechefRating(ccFallback),
+  ]);
 
-  res.json(fallback);
+  const liveData = {
+    username: lcResult?.username || fallback.username || LEETCODE_USERNAME,
+    totalSolved: lcResult?.totalSolved ?? fallback.totalSolved,
+    easySolved: lcResult?.easySolved ?? fallback.easySolved,
+    mediumSolved: lcResult?.mediumSolved ?? fallback.mediumSolved,
+    hardSolved: lcResult?.hardSolved ?? fallback.hardSolved,
+    ranking: lcResult?.ranking ?? fallback.ranking,
+    codeforces: cfResult,
+    codechef: ccResult,
+    updatedAt: new Date().toISOString(),
+  };
+
+  leetcodeCache = { data: liveData, ts: Date.now() };
+  await saveSingletonDoc("settings", "leetcode_stats", leetcodeFile, liveData);
+  res.json(liveData);
 });
 
 app.listen(PORT, () => {

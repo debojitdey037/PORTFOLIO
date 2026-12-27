@@ -1,31 +1,41 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { SiLeetcode } from "react-icons/si";
+import { SiLeetcode, SiCodeforces, SiCodechef } from "react-icons/si";
 import { FaExternalLinkAlt, FaFire, FaTrophy } from "react-icons/fa";
 import { usePortfolio } from "../context/PortfolioProvider";
 import "./styles/LeetCodeStats.css";
 
-interface DifficultyCardProps {
-  label: "Easy" | "Medium" | "Hard";
-  count: number;
-  total: number;
+interface PlatformCardProps {
+  platform: string;
+  handle: string;
+  rating: number;
+  maxRating: number;
+  badgeText: string;
+  url: string;
+  icon: React.ReactNode;
   color: string;
   glow: string;
+  maxScale: number;
 }
 
-const DifficultyCard3D: React.FC<DifficultyCardProps> = ({
-  label,
-  count,
-  total,
+const PlatformCard3D: React.FC<PlatformCardProps> = ({
+  platform,
+  handle,
+  rating,
+  maxRating,
+  badgeText,
+  url,
+  icon,
   color,
   glow,
+  maxScale,
 }) => {
-  const cardRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLAnchorElement>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
 
-  const pct = total > 0 ? Math.min(100, Math.round((count / total) * 100)) : 0;
+  const pct = Math.min(100, Math.max(12, Math.round((rating / maxScale) * 100)));
 
-  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const onMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const el = cardRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -43,13 +53,16 @@ const DifficultyCard3D: React.FC<DifficultyCardProps> = ({
   const onLeave = () => setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
 
   return (
-    <div
+    <a
       ref={cardRef}
-      className="lc-diff-card"
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="lc-diff-card lc-platform-link"
       onMouseMove={onMove}
       onMouseLeave={onLeave}
       style={{
-        transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(${tilt.active ? "10px" : "0px"})`,
+        transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(${tilt.active ? "12px" : "0px"})`,
         transition: tilt.active
           ? "transform 0.08s ease-out"
           : "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
@@ -64,25 +77,45 @@ const DifficultyCard3D: React.FC<DifficultyCardProps> = ({
       />
       <div className="lc-diff-inner">
         <div className="lc-diff-top">
-          <span className="lc-diff-label" style={{ color }}>
-            <span className="lc-diff-dot" style={{ background: color, boxShadow: `0 0 10px ${color}` }} />
-            {label}
+          <div className="lc-platform-title-wrap">
+            <span className="lc-platform-icon" style={{ color, borderColor: `${color}55`, background: `${color}18` }}>
+              {icon}
+            </span>
+            <div>
+              <div className="lc-platform-name">{platform}</div>
+              <div className="lc-platform-handle">
+                @{handle} <FaExternalLinkAlt className="lc-handle-ext" />
+              </div>
+            </div>
+          </div>
+          <span className="lc-tier-pill" style={{ color, borderColor: `${color}55`, background: `${color}1a` }}>
+            {badgeText}
           </span>
-          <span className="lc-diff-pct">{pct}%</span>
         </div>
-        <div className="lc-diff-count">{count}</div>
+
+        <div className="lc-rating-row">
+          <div>
+            <span className="lc-rating-caption">Current Rating</span>
+            <div className="lc-diff-count">{rating}</div>
+          </div>
+          <div className="lc-max-rating-box">
+            <span className="lc-rating-caption">Peak Rating</span>
+            <div className="lc-max-rating-val">{maxRating}</div>
+          </div>
+        </div>
+
         <div className="lc-progress-track">
           <div
             className="lc-progress-fill"
             style={{
-              width: `${Math.max(pct, 6)}%`,
+              width: `${pct}%`,
               background: `linear-gradient(90deg, ${color}, ${color}99)`,
               boxShadow: `0 0 12px ${glow}`,
             }}
           />
         </div>
       </div>
-    </div>
+    </a>
   );
 };
 
@@ -159,11 +192,11 @@ const LeetCodeStats = () => {
     const innerMesh = new THREE.Mesh(innerGeo, innerMat);
     group.add(innerMesh);
 
-    // Three difficulty-colored orbital rings
+    // Three platform-colored orbital rings (LeetCode, Codeforces, CodeChef)
     const ringConfigs = [
-      { radius: 1.55, tube: 0.022, color: 0x10b981, rx: 1.1, ry: 0.4 },
-      { radius: 1.82, tube: 0.022, color: 0xf59e0b, rx: -0.9, ry: 0.8 },
-      { radius: 2.08, tube: 0.02, color: 0xef4444, rx: 0.4, ry: -1.1 },
+      { radius: 1.55, tube: 0.022, color: 0xf59e0b, rx: 1.1, ry: 0.4 },
+      { radius: 1.82, tube: 0.022, color: 0x3b82f6, rx: -0.9, ry: 0.8 },
+      { radius: 2.08, tube: 0.02, color: 0xc084fc, rx: 0.4, ry: -1.1 },
     ];
     const rings: THREE.Mesh[] = [];
     const ringGeos: THREE.BufferGeometry[] = [];
@@ -282,6 +315,19 @@ const LeetCodeStats = () => {
     mouseRef.current.ty = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
   };
 
+  const cf = stats.codeforces || {
+    handle: "Debojit4_0_2",
+    rating: 912,
+    maxRating: 942,
+    rank: "newbie",
+  };
+  const cc = stats.codechef || {
+    handle: "code_hard2006",
+    rating: 1193,
+    maxRating: 1193,
+    stars: "1★",
+  };
+
   return (
     <div
       className="leetcode-section"
@@ -291,7 +337,7 @@ const LeetCodeStats = () => {
       <div className="leetcode-container section-container">
         <div className="lc-header-row">
           <h2>
-            LeetCode <span>Problem Solving</span>
+            LeetCode &amp; <span>Competitive Programming</span>
           </h2>
           <a
             href={`https://leetcode.com/u/${stats.username}/`}
@@ -310,7 +356,7 @@ const LeetCodeStats = () => {
             <div className="lc-orb-glow" />
             <div className="lc-canvas-wrap" ref={canvasWrapRef} />
             <div className="lc-orb-overlay">
-              <span className="lc-total-label">Total Solved</span>
+              <span className="lc-total-label">LeetCode Solved</span>
               <span className="lc-total-number">{displayTotal}</span>
               <div className="lc-meta-badges">
                 <span className="lc-meta-chip">
@@ -324,26 +370,29 @@ const LeetCodeStats = () => {
           </div>
 
           <div className="lc-cards-panel">
-            <DifficultyCard3D
-              label="Easy"
-              count={stats.easySolved}
-              total={stats.totalSolved}
-              color="#10b981"
-              glow="rgba(16, 185, 129, 0.28)"
+            <PlatformCard3D
+              platform="Codeforces"
+              handle={cf.handle}
+              rating={cf.rating}
+              maxRating={cf.maxRating}
+              badgeText={(cf.rank || "newbie").toUpperCase()}
+              url={`https://codeforces.com/profile/${cf.handle}`}
+              icon={<SiCodeforces />}
+              color="#60a5fa"
+              glow="rgba(59, 130, 246, 0.28)"
+              maxScale={2000}
             />
-            <DifficultyCard3D
-              label="Medium"
-              count={stats.mediumSolved}
-              total={stats.totalSolved}
-              color="#f59e0b"
-              glow="rgba(245, 158, 11, 0.28)"
-            />
-            <DifficultyCard3D
-              label="Hard"
-              count={stats.hardSolved}
-              total={stats.totalSolved}
-              color="#ef4444"
-              glow="rgba(239, 68, 68, 0.28)"
+            <PlatformCard3D
+              platform="CodeChef"
+              handle={cc.handle}
+              rating={cc.rating}
+              maxRating={cc.maxRating}
+              badgeText={cc.stars || "1★"}
+              url={`https://www.codechef.com/users/${cc.handle}`}
+              icon={<SiCodechef />}
+              color="#c084fc"
+              glow="rgba(168, 85, 247, 0.28)"
+              maxScale={2200}
             />
           </div>
         </div>

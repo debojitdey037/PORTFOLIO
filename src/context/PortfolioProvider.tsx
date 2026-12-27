@@ -16,6 +16,14 @@ export interface SiteSettings {
   resumeName: string;
 }
 
+export interface PlatformRating {
+  handle: string;
+  rating: number;
+  maxRating: number;
+  rank?: string;
+  stars?: string;
+}
+
 export interface LeetCodeData {
   username: string;
   totalSolved: number;
@@ -23,6 +31,8 @@ export interface LeetCodeData {
   mediumSolved: number;
   hardSolved: number;
   ranking: number;
+  codeforces?: PlatformRating;
+  codechef?: PlatformRating;
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
@@ -33,11 +43,23 @@ const DEFAULT_SETTINGS: SiteSettings = {
 
 const DEFAULT_LEETCODE: LeetCodeData = {
   username: "Coder_2006_24",
-  totalSolved: 261,
-  easySolved: 199,
+  totalSolved: 267,
+  easySolved: 205,
   mediumSolved: 56,
   hardSolved: 6,
-  ranking: 646692,
+  ranking: 626081,
+  codeforces: {
+    handle: "Debojit4_0_2",
+    rating: 912,
+    maxRating: 942,
+    rank: "newbie",
+  },
+  codechef: {
+    handle: "code_hard2006",
+    rating: 1193,
+    maxRating: 1193,
+    stars: "1★",
+  },
 };
 
 const CACHE_KEY = "debojit_portfolio_cache_v1";
