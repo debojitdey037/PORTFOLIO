@@ -85,6 +85,16 @@ export const defaultOpenSourceOrgs: OpenSourceOrg[] = [
     fallbackCount: 1,
     mergedCount: 1,
   },
+  {
+    id: "os-oppia",
+    name: "Oppia",
+    program: "GSoC",
+    githubOrg: "oppia",
+    repo: "oppia/oppia",
+    url: "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037+org%3Aoppia",
+    fallbackCount: 1,
+    mergedCount: 1,
+  },
 ];
 
 interface TiltCardProps {
