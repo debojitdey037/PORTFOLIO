@@ -70,5 +70,32 @@
     "repo": "oppia/oppia",
     "url": "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037+org%3Aoppia",
     "fallbackCount": 1
+  },
+  {
+    "id": "os-sympy",
+    "name": "SymPy",
+    "program": "GSoC",
+    "githubOrg": "sympy",
+    "repo": "sympy/sympy",
+    "url": "https://github.com/sympy/sympy/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037",
+    "fallbackCount": 1
+  },
+  {
+    "id": "os-kubescape-node-agent",
+    "name": "KubeScape Node-Agent",
+    "program": "LFX",
+    "githubOrg": "kubescape",
+    "repo": "kubescape/node-agent",
+    "url": "https://github.com/kubescape/node-agent/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037",
+    "fallbackCount": 1
+  },
+  {
+    "id": "os-kubescape-regolibrary",
+    "name": "KubeScape Regolibrary",
+    "program": "LFX",
+    "githubOrg": "kubescape",
+    "repo": "kubescape/regolibrary",
+    "url": "https://github.com/kubescape/regolibrary/pulls?q=is%3Apr+is%3Amerged+author%3Adebojitdey037",
+    "fallbackCount": 1
   }
 ]
